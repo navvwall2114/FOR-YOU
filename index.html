@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --accent-color: #1e293b;
+            --text-main: #334155;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--bg-color);
+            font-family: system-ui, -apple-system, sans-serif;
+            color: var(--text-main);
+        }
+
+        .container {
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,.1);
+            max-width: 380px;
+            width: 90%;
+            overflow: hidden;
+        }
+
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* HEADER FOTO */
+        .card-header {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            overflow: hidden;
+        }
+
+        .card-header img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 6s ease;
+        }
+
+
+        .container:hover .card-header img {
+            transform: scale(1.08);
+        }
+
+        .card-header::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                to bottom,
+                rgba(0,0,0,0.1),
+                rgba(0,0,0,0.45)
+            );
+        }
+        
+        /* CONTENT */
+        .card-content {
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 22px;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-size: 15px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        button {
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        #btnYesAsk,
+        #btnYesSuccess {
+            background: var(--accent-color);
+            color: #fff;
+        }
+
+        #btnNo {
+            background: transparent;
+            border: 1px solid #e2e8f0;
+            color: var(--text-muted);
+        }
+
+        #successState {
+            display: none;
+        }
+
+        /* HEART */
+        .heart-icon {
+            font-size: 42px;
+            margin-bottom: 20px;
+            animation: heartbeat 1.6s infinite;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.12); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.12); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- HEADER FOTO -->
+    <div class="card-header">
+        <img 
+            src="foto.jpg"
+            alt="Foto Kita"
+            onerror="this.src='https://via.placeholder.com/400x220?text=Foto+Tidak+Ada'">
+    </div>
+
+    <!-- STATE: ASK -->
+    <div class="card-content" id="askState">
+        <h1>I'm Sorry...</h1>
+        <p id="messageText">Aku sadar aku salah. Maafin aku ya. Aku bener-bener minta maaf ke kamu. Aku nggak ada maksud buat bikin kamu sedih.</p>
+
+        <div class="btn-group">
+            <button id="btnYesAsk" onclick="celebrate()">Iya, Aku Maafin</button>
+            <button id="btnNo" onmouseover="moveNoButton()">Maafin nggak yaa??</button>
+        </div>
+    </div>
+
+    <!-- STATE: SUCCESS -->
+    <div class="card-content" id="successState">
+        <div class="heart-icon">❤️</div>
+        <h1>Thank You!</h1>
+        <p>Makasih ya, aku bakal lebih baik ke depannya. Aku bakal jaga perasaanmu lebih baik ke depannya.</p>
+        <button id="btnYesSuccess" onclick="openWA()">Chat aku ya!</button>
+    </div>
+
+</div>
+
+<script>
+    const btnNo = document.getElementById('btnNo');
+    const btnYes = document.getElementById('btnYesAsk');
+    const askState = document.getElementById('askState');
+    const successState = document.getElementById('successState');
+    const messageText = document.getElementById('messageText');
+
+    let noCount = 0;
+    const phrases = [
+        "Klik yang satunya dong 😅",
+        "Maaf ya...",
+        "Aku nyesel banget",
+        "Beneran minta maaf",
+        "Aku bakal berusaha jadi lebih baik",
+        "Jangan sedih lagi ya",
+    ];
+
+    function moveNoButton() {
+        if (noCount < phrases.length) {
+            messageText.innerText = phrases[noCount];
+            noCount++;
+        }
+
+        btnYes.style.transform = `scale(${1 + noCount * 0.1})`;
+
+        const maxX = window.innerWidth - btnNo.offsetWidth - 20;
+        const maxY = window.innerHeight - btnNo.offsetHeight - 20;
+
+        btnNo.style.position = "fixed";
+        btnNo.style.left = Math.random() * maxX + "px";
+        btnNo.style.top = Math.random() * maxY + "px";
+    }
+
+    function celebrate() {
+        askState.style.display = "none";
+        successState.style.display = "block";
+
+        const end = Date.now() + 2500;
+        (function frame() {
+            confetti({
+                particleCount: 4,
+                spread: 70,
+                origin: { x: Math.random(), y: 0.6 }
+            });
+            if (Date.now() < end) requestAnimationFrame(frame);
+        })();
+    }
+
+    function openWA() {
+        window.location.href =
+            "https://wa.me/6285954379518?text=Aku%20Udah%20Buka%20yang%20Kamu%20Kasih%20Ini%20Lohh...";
+    }
+</script>
+
+</body>
+</html>
